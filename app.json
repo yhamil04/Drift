@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "drift-temp",
-    "slug": "drift-temp",
+    "name": "Drift",
+    "slug": "drift",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "drifttemp",
+    "scheme": "drift",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {

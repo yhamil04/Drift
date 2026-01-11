@@ -1,31 +1,25 @@
-import { StyleSheet } from 'react-native';
+import { View } from 'react-native';
+import { usePointers } from '@/src/hooks';
+import { PointerStream, PointerInput } from '@/src/components/pointer';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+export default function StreamScreen() {
+  const { pointers, isLoading, capture, archive, refresh } = usePointers();
 
-export default function TabOneScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
+    <View className="flex-1 bg-background">
+      <PointerStream
+        pointers={pointers}
+        onArchive={archive}
+        onRefresh={refresh}
+        isRefreshing={isLoading}
+        showStatus
+        emptyMessage="Your mind is clear. Capture something when you're ready."
+        ListHeaderComponent={
+          <View className="mb-4">
+            <PointerInput onSubmit={capture} size="compact" />
+          </View>
+        }
+      />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-  },
-});
