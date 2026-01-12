@@ -1,5 +1,5 @@
 import * as SQLite from 'expo-sqlite';
-import { v4 as uuidv4 } from 'uuid';
+import * as Crypto from 'expo-crypto';
 import type { Pointer, CreatePointerInput, UpdatePointerInput, PointerStatus } from '@/src/types';
 import {
   SCHEMA_VERSION,
@@ -31,7 +31,7 @@ async function initializeDatabase(database: SQLite.SQLiteDatabase): Promise<void
 
   if (!version) {
     await database.runAsync(
-      'INSERT INTO schema_version (version, applied_at) VALUES (?, ?)',
+      'INSERT OR IGNORE INTO schema_version (version, applied_at) VALUES (?, ?)',
       SCHEMA_VERSION,
       new Date().toISOString()
     );
@@ -56,7 +56,7 @@ function rowToPointer(row: any): Pointer {
 export async function createPointer(input: CreatePointerInput): Promise<Pointer> {
   const database = await getDatabase();
   const now = new Date().toISOString();
-  const id = uuidv4();
+  const id = Crypto.randomUUID();
 
   await database.runAsync(
     `INSERT INTO pointers (id, text, created_at, updated_at, status, sync_version, local_only)
@@ -184,6 +184,19 @@ export async function keepPointer(id: string): Promise<Pointer | null> {
     status: 'kept',
     lastViewedAt: new Date().toISOString(),
   });
+}
+
+export async function restorePointer(id: string): Promise<Pointer | null> {
+  const database = await getDatabase();
+  const now = new Date().toISOString();
+
+  await database.runAsync(
+    `UPDATE pointers SET status = 'active', archived_at = NULL, updated_at = ?, sync_version = sync_version + 1 WHERE id = ?`,
+    now,
+    id
+  );
+
+  return getPointer(id);
 }
 
 export async function deletePointer(id: string): Promise<void> {

@@ -6,7 +6,27 @@
       "Bash(npx tailwindcss init:*)",
       "Bash(npx tsc:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(gh repo create:*)",
+      "Bash(gh auth:*)",
+      "Bash(killall:*)",
+      "Bash(xcrun simctl shutdown:*)",
+      "Bash(npx expo start:*)",
+      "Bash(pkill:*)",
+      "Bash(xcrun simctl:*)",
+      "Bash(npm ls:*)",
+      "Bash(npx expo install:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "WebSearch",
+      "WebFetch(domain:docs.expo.dev)",
+      "WebFetch(domain:reactnavigation.org)",
+      "WebFetch(domain:expo.dev)",
+      "Bash(npx expo:*)",
+      "Bash(open -a Simulator)",
+      "Bash(lsof:*)",
+      "WebFetch(domain:www.callstack.com)"
     ]
   }
 }

@@ -14,6 +14,7 @@ interface SettingsState {
   setTheme: (theme: ThemeMode) => Promise<void>;
   setWindDownTime: (time: string) => Promise<void>;
   setWindDownEnabled: (enabled: boolean) => Promise<void>;
+  setWindDownNotification: (enabled: boolean) => Promise<void>;
   setWeeklyReviewDay: (day: DayOfWeek) => Promise<void>;
   setWeeklyReviewTime: (time: string) => Promise<void>;
   setWeeklyReviewEnabled: (enabled: boolean) => Promise<void>;
@@ -58,6 +59,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   setWindDownEnabled: async (enabled: boolean) => {
     const windDown = { ...get().settings.windDown, enabled };
+    await get().updateSettings({ windDown });
+  },
+
+  setWindDownNotification: async (enabled: boolean) => {
+    const windDown = { ...get().settings.windDown, notificationEnabled: enabled };
     await get().updateSettings({ windDown });
   },
 

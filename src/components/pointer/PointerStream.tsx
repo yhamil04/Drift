@@ -31,7 +31,6 @@ export function PointerStream({
       pointer={item}
       onPress={onPointerPress ? () => onPointerPress(item) : undefined}
       onArchive={onArchive ? () => onArchive(item.id) : undefined}
-      showStatus={showStatus}
     />
   );
 

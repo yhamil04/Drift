@@ -1,186 +1,162 @@
-import { View, Text, ScrollView, Switch, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { View, Text, ScrollView, TextInput, SafeAreaView } from 'react-native';
 import { useSettings, useTheme } from '@/src/hooks';
+import { SegmentedControl, Dropdown, Checkbox } from '@/src/components/ui';
 import { DAY_NAMES } from '@/src/constants';
 import type { ThemeMode, DayOfWeek } from '@/src/types';
 
-function SettingsSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <View className="mb-6">
-      <Text className="text-secondary text-sm font-medium mb-2 px-1">
-        {title}
-      </Text>
-      <View className="bg-surface rounded-xl overflow-hidden">{children}</View>
-    </View>
-  );
-}
+const RETENTION_OPTIONS = [
+  { label: '7 days', value: 7 },
+  { label: '14 days', value: 14 },
+  { label: '30 days', value: 30 },
+  { label: '60 days', value: 60 },
+  { label: '90 days', value: 90 },
+];
 
-function SettingsRow({
-  label,
-  value,
-  onPress,
-  showArrow = false,
-  rightElement,
-}: {
-  label: string;
-  value?: string;
-  onPress?: () => void;
-  showArrow?: boolean;
-  rightElement?: React.ReactNode;
-}) {
-  const { colors } = useTheme();
-
-  const content = (
-    <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-border">
-      <Text className="text-primary text-base">{label}</Text>
-      <View className="flex-row items-center gap-2">
-        {value && <Text className="text-secondary text-base">{value}</Text>}
-        {rightElement}
-        {showArrow && (
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        )}
-      </View>
-    </View>
-  );
-
-  if (onPress) {
-    return (
-      <Pressable onPress={onPress} className="active:opacity-70">
-        {content}
-      </Pressable>
-    );
-  }
-
-  return content;
-}
-
-function ToggleRow({
-  label,
-  value,
-  onValueChange,
-}: {
-  label: string;
-  value: boolean;
-  onValueChange: (value: boolean) => void;
-}) {
-  const { colors } = useTheme();
-
-  return (
-    <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
-      <Text className="text-primary text-base">{label}</Text>
-      <Switch
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ false: colors.border, true: colors.accent }}
-        thumbColor="#FFFFFF"
-      />
-    </View>
-  );
-}
+const DAY_OPTIONS: { label: string; value: DayOfWeek }[] = [
+  { label: 'Sunday', value: 0 },
+  { label: 'Monday', value: 1 },
+  { label: 'Tuesday', value: 2 },
+  { label: 'Wednesday', value: 3 },
+  { label: 'Thursday', value: 4 },
+  { label: 'Friday', value: 5 },
+  { label: 'Saturday', value: 6 },
+];
 
 export default function SettingsScreen() {
-  const router = useRouter();
-  const { settings, setTheme, setWindDownEnabled, setWeeklyReviewEnabled } =
-    useSettings();
   const { colors } = useTheme();
+  const {
+    settings,
+    setTheme,
+    setWindDownTime,
+    setWindDownNotification,
+    setWeeklyReviewDay,
+    setArchiveRetention,
+  } = useSettings();
 
-  const themeLabels: Record<ThemeMode, string> = {
-    light: 'Light',
-    dark: 'Dark',
-    system: 'System',
-  };
-
-  const cycleTheme = () => {
-    const themes: ThemeMode[] = ['system', 'light', 'dark'];
-    const currentIndex = themes.indexOf(settings.theme);
-    const nextTheme = themes[(currentIndex + 1) % themes.length];
-    setTheme(nextTheme);
-  };
+  const themeOptions = [
+    { value: 'light' as ThemeMode, label: 'Light', icon: 'sunny-outline' as const },
+    { value: 'dark' as ThemeMode, label: 'Dark', icon: 'moon-outline' as const },
+    { value: 'system' as ThemeMode, label: 'System', icon: 'desktop-outline' as const },
+  ];
 
   return (
-    <ScrollView className="flex-1 bg-background">
-      <View className="p-4">
-        <SettingsSection title="APPEARANCE">
-          <SettingsRow
-            label="Theme"
-            value={themeLabels[settings.theme]}
-            onPress={cycleTheme}
-            showArrow
-          />
-        </SettingsSection>
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <Text
+          className="text-3xl font-semibold mb-6"
+          style={{ color: colors.primary }}
+        >
+          Settings
+        </Text>
 
-        <SettingsSection title="WIND DOWN">
-          <ToggleRow
-            label="Enabled"
-            value={settings.windDown.enabled}
-            onValueChange={setWindDownEnabled}
-          />
-          <SettingsRow
-            label="Time"
-            value={settings.windDown.time}
-            onPress={() => {}}
-            showArrow
-          />
-          <ToggleRow
-            label="Notifications"
-            value={settings.windDown.notificationEnabled}
-            onValueChange={(v) => {}}
-          />
-        </SettingsSection>
-
-        <SettingsSection title="WEEKLY REVIEW">
-          <ToggleRow
-            label="Enabled"
-            value={settings.weeklyReview.enabled}
-            onValueChange={setWeeklyReviewEnabled}
-          />
-          <SettingsRow
-            label="Day"
-            value={DAY_NAMES[settings.weeklyReview.dayOfWeek]}
-            onPress={() => {}}
-            showArrow
-          />
-          <SettingsRow
-            label="Time"
-            value={settings.weeklyReview.time}
-            onPress={() => {}}
-            showArrow
-          />
-        </SettingsSection>
-
-        <SettingsSection title="ARCHIVE">
-          <SettingsRow
-            label="Auto-delete after"
-            value={`${settings.archive.retentionDays} days`}
-            onPress={() => {}}
-            showArrow
-          />
-          <Pressable
-            onPress={() => router.push('/archive')}
-            className="active:opacity-70"
+        {/* Theme Section */}
+        <View className="mb-6">
+          <Text
+            className="text-sm font-medium mb-3 px-1"
+            style={{ color: colors.secondary }}
           >
-            <View className="flex-row items-center justify-between px-4 py-3.5">
-              <Text className="text-primary text-base">View Archive</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={18}
-                color={colors.muted}
-              />
-            </View>
-          </Pressable>
-        </SettingsSection>
-
-        <View className="items-center py-8">
-          <Text className="text-muted text-sm">Drift v1.0.0</Text>
+            Theme
+          </Text>
+          <SegmentedControl
+            options={themeOptions}
+            value={settings.theme}
+            onChange={setTheme}
+          />
         </View>
-      </View>
-    </ScrollView>
+
+        {/* Wind Down Section */}
+        <View className="mb-6">
+          <Text
+            className="text-sm font-medium mb-3 px-1"
+            style={{ color: colors.secondary }}
+          >
+            Wind Down
+          </Text>
+          <View
+            className="rounded-xl p-4 mb-3"
+            style={{ backgroundColor: colors.surface }}
+          >
+            <Text
+              className="text-sm mb-2"
+              style={{ color: colors.secondary }}
+            >
+              Time
+            </Text>
+            <TextInput
+              value={settings.windDown.time}
+              onChangeText={setWindDownTime}
+              placeholder="21:00"
+              placeholderTextColor={colors.muted}
+              className="text-base py-2"
+              style={{ color: colors.primary }}
+            />
+            <Text
+              className="text-xs mt-1"
+              style={{ color: colors.muted }}
+            >
+              When to prompt for evening reflection
+            </Text>
+          </View>
+          <Checkbox
+            label="Enable wind down reminders"
+            checked={settings.windDown.notificationEnabled}
+            onChange={setWindDownNotification}
+          />
+        </View>
+
+        {/* Weekly Review Section */}
+        <View className="mb-6">
+          <Text
+            className="text-sm font-medium mb-3 px-1"
+            style={{ color: colors.secondary }}
+          >
+            Weekly Review
+          </Text>
+          <Dropdown
+            label="Review Day"
+            value={DAY_NAMES[settings.weeklyReview.dayOfWeek]}
+            options={DAY_OPTIONS.map((d) => d.label)}
+            onChange={(label) => {
+              const option = DAY_OPTIONS.find((d) => d.label === label);
+              if (option) setWeeklyReviewDay(option.value);
+            }}
+            helperText="When to review and archive untouched pointers"
+          />
+        </View>
+
+        {/* Archive Section */}
+        <View className="mb-6">
+          <Text
+            className="text-sm font-medium mb-3 px-1"
+            style={{ color: colors.secondary }}
+          >
+            Archive
+          </Text>
+          <Dropdown
+            label="Retention Period"
+            value={`${settings.archive.retentionDays} days`}
+            options={RETENTION_OPTIONS.map((r) => r.label)}
+            onChange={(label) => {
+              const option = RETENTION_OPTIONS.find((r) => r.label === label);
+              if (option) setArchiveRetention(option.value);
+            }}
+            helperText="How long to keep archived pointers before deletion"
+          />
+        </View>
+
+        {/* Version */}
+        <View className="items-center py-8">
+          <Text className="text-sm" style={{ color: colors.muted }}>
+            Drift v1.0.0
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }

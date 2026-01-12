@@ -11,7 +11,9 @@ interface PointerState {
   loadPointers: () => Promise<void>;
   loadArchivedPointers: () => Promise<void>;
   createPointer: (input: CreatePointerInput) => Promise<Pointer>;
+  updatePointer: (id: string, text: string) => Promise<void>;
   archivePointer: (id: string) => Promise<void>;
+  restorePointer: (id: string) => Promise<void>;
   keepPointer: (id: string) => Promise<void>;
   deletePointer: (id: string) => Promise<void>;
   searchPointers: (query: string) => Promise<Pointer[]>;
@@ -51,12 +53,32 @@ export const usePointerStore = create<PointerState>((set, get) => ({
     return pointer;
   },
 
+  updatePointer: async (id: string, text: string) => {
+    const updated = await db.updatePointer(id, { text });
+    if (updated) {
+      set((state) => ({
+        pointers: state.pointers.map((p) => (p.id === id ? updated : p)),
+        archivedPointers: state.archivedPointers.map((p) => (p.id === id ? updated : p)),
+      }));
+    }
+  },
+
   archivePointer: async (id: string) => {
     const archived = await db.archivePointer(id);
     if (archived) {
       set((state) => ({
         pointers: state.pointers.filter((p) => p.id !== id),
         archivedPointers: [archived, ...state.archivedPointers],
+      }));
+    }
+  },
+
+  restorePointer: async (id: string) => {
+    const restored = await db.restorePointer(id);
+    if (restored) {
+      set((state) => ({
+        archivedPointers: state.archivedPointers.filter((p) => p.id !== id),
+        pointers: [restored, ...state.pointers.filter((p) => p.id !== id)],
       }));
     }
   },

@@ -78,27 +78,6 @@ function RootLayoutNav() {
     <ThemeProvider value={navTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="(modals)/wind-down"
-          options={{
-            presentation: 'modal',
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="(modals)/weekly-review"
-          options={{
-            presentation: 'modal',
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="archive/index"
-          options={{
-            title: 'Archive',
-            presentation: 'card',
-          }}
-        />
       </Stack>
     </ThemeProvider>
   );

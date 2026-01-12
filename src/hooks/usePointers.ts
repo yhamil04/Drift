@@ -9,6 +9,7 @@ export function usePointers() {
     error,
     loadPointers,
     createPointer,
+    updatePointer,
     archivePointer,
     keepPointer,
     deletePointer,
@@ -35,6 +36,7 @@ export function usePointers() {
     isLoading,
     error,
     capture,
+    update: updatePointer,
     archive: archivePointer,
     keep: keepPointer,
     remove: deletePointer,
@@ -43,7 +45,7 @@ export function usePointers() {
 }
 
 export function useArchivedPointers() {
-  const { archivedPointers, isLoading, loadArchivedPointers, searchPointers, deletePointer } =
+  const { archivedPointers, isLoading, loadArchivedPointers, searchPointers, deletePointer, restorePointer } =
     usePointerStore();
 
   useEffect(() => {
@@ -69,6 +71,7 @@ export function useArchivedPointers() {
     pointers: archivedPointers,
     isLoading,
     search,
+    restore: restorePointer,
     remove: deletePointer,
     refresh,
   };

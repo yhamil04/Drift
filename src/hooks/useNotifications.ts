@@ -46,9 +46,9 @@ export function useNotifications() {
       const data = response.notification.request.content.data;
 
       if (data?.type === 'wind-down') {
-        router.push('/wind-down');
+        router.push('/(tabs)/wind-down');
       } else if (data?.type === 'weekly-review') {
-        router.push('/weekly-review');
+        router.push('/(tabs)/review');
       }
     });
 
